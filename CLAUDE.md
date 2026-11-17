@@ -279,6 +279,15 @@ anchor-only exclusion `tdiff wednesday -D` read Thursday and Friday into the A s
 that looked correct for a bare `today` purely because tomorrow's note is usually empty. A
 `w##` has no date to stop at, so its week is read whole.
 
+**`-W` reads the same slice of the weekly note as the default form.** That means
+Sunday→anchor plus everything unallocated; it only drops the dailies. Commit `6df4012`
+narrowed `tdiff <date> -W` to the anchor's block alone (`only_days`), so that a task
+planned and finished on Monday would not read as `deleted` at its planned status. That
+hid the rest of the week's plan, which is what `-W` is for, so it was reverted. The
+known cost: a status set only in a daily note is invisible under `-W`. A task marked
+`[x]` in Monday's daily but still `[!]` in the weekly note reads `-- [!]`, and `-I`
+keeps it. `only_days` stays in `tnotes` for `tcat`.
+
 With two positionals neither side sits inside the other, so both are read whole, nothing
 is excluded and nothing truncates. Two `w##` naming the same week are rejected: the
 comparison would be a no-op.

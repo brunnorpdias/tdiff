@@ -33,7 +33,7 @@ SHOW_ALL = False
 # `[exclude] sections` says either.
 DAY_MODE = {}
 
-def weekly_mode(until=None, only_anchor=False):
+def weekly_mode(until=None):
     """Read kwargs for a YYYY-W## weekly note.
 
     There is nothing left to say about *which* sections to read: the note is read
@@ -67,13 +67,17 @@ def weekly_mode(until=None, only_anchor=False):
     daily note carries its date in its filename and nothing inside it allocates a day.
     All that bought was 240 false matches in this vault's dailies — and, before the
     patterns were tightened, tasks eaten by them.
+
+    **-W reads the same slice as the default form** — Sunday through the anchor, plus
+    everything unallocated — and only drops the dailies. It once narrowed to the
+    anchor's block alone (`only_days`), to stop a task planned and finished on Monday
+    reading as `deleted` at its planned status. That hid the rest of the week's plan,
+    which is what `-W` is asked for; the price is that a status set only in a daily is
+    invisible under -W, since -W does not read the dailies.
     """
     if until is None:
         return {'day_patterns': tn.DAY_PATTERNS}
     idx = (date.fromisoformat(until).weekday() + 1) % 7
-    if only_anchor:
-        return {'day_patterns': tn.DAY_PATTERNS,
-                'only_days': (tn.WEEK_DAYS[idx],)}
     return {'day_patterns': tn.DAY_PATTERNS,
             'skip_days': tn.WEEK_DAYS[idx + 1:]}
 
@@ -135,7 +139,7 @@ def week_entries(sunday, anchor=None, want_dailies=True, want_weekly=True):
     if want_weekly:
         _, _, week_label = tn.week_span(sunday)
         entries.append((tn.weekly_path(week_label), 0,
-                        weekly_mode(anchor, only_anchor=not want_dailies)))
+                        weekly_mode(anchor)))
     return entries
 
 def side_entries(side):
