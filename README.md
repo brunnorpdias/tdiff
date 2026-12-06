@@ -78,61 +78,39 @@ tdiff today --json | jq .      # machine-readable output
 
 ## Configuration
 
-Task-status behaviour (dedup precedence, `-I`'s settled set, which statuses mark a project, the hidden set) is driven by TOML.
+The config describes **your vault**, not this tool, so it lives in `~/.config/tconfig/`, shared with `tcat`. The example files ship once, with [`tnotes`](https://github.com/brunnorpdias/tnotes) (`tdiff` no longer carries its own copy). Copy them as shown in [Install](#install), then edit.
 
-The config describes **your vault**, not this tool, so it lives in `~/.config/tconfig/` — a folder shared with `tcat`, split by concern rather than by tool. **Layers**, lowest precedence first; each *merges* over the ones below:
+| File | What it says |
+| --- | --- |
+| `notation.toml` | How your vault writes notes: `[exclude]`, `[days]`, `[comment]`, `[vault]` |
+| `statuses.toml` | What the statuses mean: `[order]`, `[dedup]`, `[roles]` |
+| `tdiff.toml` | Optional `tdiff`-only overrides (below) |
 
-1. `~/.config/tconfig/notation.toml` — how the vault writes things (`[exclude]`, `[days]`, `[comment]`, `[vault]`)
-2. `~/.config/tconfig/statuses.toml` — what the statuses mean (`[order]`, `[dedup]`, `[roles]`)
-3. `~/.config/tconfig/tdiff.toml` — tdiff-only overrides (see [`tdiff.example.toml`](tdiff.example.toml))
-4. `$TDIFF_CONFIG`
-5. `--config PATH`
+Layers merge, lowest precedence first: the three files above, then `$TDIFF_CONFIG`, then `--config PATH`. `$TCONFIG_DIR` relocates the folder.
 
-`$TCONFIG_DIR` relocates the folder.
+Every key is documented in the example files. The ones you will touch first:
 
 ```toml
-[dedup]
-# Which status wins when one task appears more than once. Tiers, highest first;
-# the inner list is a tie (broken by most recent day). Unlisted chars rank 0.
-priority = [["x"], ["-"], ["!", "*", " ", "#", "o"], ["/"], ["&", "»", "«", ">", "=", "~"]]
-
-[order]
-# Display rank; position in the list is the rank, so `x` sorts last.
-statuses = ["u", "!", "i", "*", ">", "=", "o", "p", " ", "/", "#", "~", "&", "»", "«", "-", "x"]
-
-[roles]
-project  = ["p", "i", "u"]              # structural; a grouping header, never a row
-hide     = ["&", "»", "«"]              # never shown unless -S names them
-settled  = ["x", "-", "&", "»", "«"]    # hidden by -I
-
-[vault]
-daily_folder = ""    # optional explicit folder prefix; empty = resolve by filename
-weekly_folder = ""
-
 [exclude]
-# Headings never read, at any level, along with everything under them. ">"
-# separates ancestors, so "archive" names that heading anywhere and
-# "plan > deferred" only the one under "plan". Emphasis and case are ignored.
-sections = ["archive", "plan > deferred"]
-tags     = ["#routine"]                 # task lines carrying one are dropped
+sections = ["Futura"]   # headings never read, with everything under them (the default)
+tags     = ["#routine"] # task lines carrying one are dropped
 
 [days]
-# How your vault writes each weekday marker, as a **literal** matched against the
-# whole line — anchored, so the marker must be alone on it. Nothing is a wildcard;
-# `{date}` is the one placeholder and stands for an ISO date. Read for one purpose:
-# a week derived from a date drops tasks allocated to that day or later. A list
-# gives a day several spellings. Omit the section and a weekly note is never
-# bounded by the date.
-monday = ["**monday**", "[[{date}|monday]]"]
-# ... and the other six
+monday = ["**monday**", "[[{date}|monday]]"]   # how a weekday marker is written; one entry per day
 
 [comment]
-# Characters that cut a trailing comment off a task name, so
-#   - [ ] do blood screening – will complete saturday
-# is the task `do blood screening`. Only counts between spaces and outside every
-# bracket and parenthesis, so a linked title keeps its own dashes. Name only what
-# your vault uses as notation. Omit it and nothing is stripped.
-separators = ["–"]
+separators = ["–"]      # cuts a trailing comment off a task name
+```
+
+### `tdiff.toml` overlay
+
+Create `~/.config/tconfig/tdiff.toml` only when `tdiff` should differ from `tcat`. It is an
+overlay: tables merge over the shared files, lists replace wholesale.
+
+```toml
+[roles]
+hide = []          # also show overrun / postponed / advanced rows
+settled = ["x"]    # make -I hide only done tasks, not cancelled ones too
 ```
 
 ## How it reads a note

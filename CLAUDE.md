@@ -554,6 +554,10 @@ tables merge, lists replace wholesale):
 4. `$TDIFF_CONFIG`
 5. `--config PATH`
 
+There is no `tdiff.example.toml`: the example files ship once, from `tnotes`, and the
+overlay's few useful keys are in `README.md`. `notation.example.toml` defaults
+`[exclude] sections` to `["Futura"]`; the script itself still names no section.
+
 `$TCONFIG_DIR` relocates the folder. The env var's name comes from `tn.init(tool=…)`, so
 `tcat` reads `$TCAT_CONFIG` from the same code.
 
